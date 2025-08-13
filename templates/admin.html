@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Doctor Availability</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --background-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #212529;
+            --border-color: #dee2e6;
+            --transition-speed: 0.3s;
+        }
+
+        [data-bs-theme="dark"] {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --background-color: #212529;
+            --card-bg: #343a40;
+            --text-color: #f8f9fa;
+            --border-color: #495057;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 30px;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            transition: background-color var(--transition-speed);
+        }
+
+        .table {
+            --bs-table-bg: transparent;
+            --bs-table-color: var(--text-color);
+            transition: all var(--transition-speed);
+        }
+
+        .form-control, .form-select {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .doctor-row {
+            transition: all 0.3s ease;
+        }
+
+        .doctor-row.highlight {
+            animation: highlight-row 1s ease;
+        }
+
+        @keyframes highlight-row {
+            0% { background-color: rgba(13, 110, 253, 0.1); }
+            100% { background-color: transparent; }
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .status-badge {
+            transition: all 0.3s ease;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+
+        .theme-toggle {
+            cursor: pointer;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            margin-bottom: 1rem;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 20px 15px;
+                margin: 15px auto;
+            }
+            
+            .header-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .table-responsive {
+                margin-bottom: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="/" class="back-link">
+                <i class="bi bi-arrow-left"></i> Back to Home
+            </a>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="themeToggle" role="switch" aria-label="Toggle dark mode">
+                <label class="form-check-label" for="themeToggle">
+                    <i class="bi bi-moon-stars"></i> Dark Mode
+                </label>
+            </div>
+        </div>
+
+        <div class="header-container">
+            <h2 class="mb-0">
+                <i class="bi bi-hospital"></i> Doctor Availability Management
+            </h2>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDoctorModal">
+                <i class="bi bi-plus-circle"></i> Add New Doctor
+            </button>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Doctor Name</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="doctorsBody">
+                    <!-- Doctors data will be populated here -->
+                    <tr>
+                        <td colspan="4" class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading doctors...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add Doctor Modal -->
+    <div class="modal fade" id="addDoctorModal" tabindex="-1" aria-labelledby="addDoctorModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addDoctorModalLabel">Add New Doctor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addDoctorForm" novalidate>
+                        <div class="mb-3">
+                            <label for="newDoctorName" class="form-label">Doctor's Name</label>
+                            <input type="text" class="form-control" id="newDoctorName" required 
+                                   placeholder="Enter doctor's full name" autocomplete="off">
+                            <div class="invalid-feedback">
+                                Please enter a doctor name.
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="initialStatus" class="form-label">Initial Status</label>
+                            <select class="form-select" id="initialStatus">
+                                <option value="Available" selected>Available</option>
+                                <option value="Not Available">Not Available</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="addDoctorBtn" disabled>Add Doctor</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container for Notifications -->
+    <div class="toast-container"></div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // DOM Elements
+        const doctorsBody = document.getElementById('doctorsBody');
+        const addDoctorBtn = document.getElementById('addDoctorBtn');
+        const newDoctorName = document.getElementById('newDoctorName');
+        const initialStatus = document.getElementById('initialStatus');
+        const addDoctorForm = document.getElementById('addDoctorForm');
+        const themeToggle = document.getElementById('themeToggle');
+        const toastContainer = document.querySelector('.toast-container');
+        const addDoctorModal = new bootstrap.Modal(document.getElementById('addDoctorModal'));
+
+        // Check for saved theme preference
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute('data-bs-theme', 'dark');
+            themeToggle.checked = true;
+        }
+
+        // Theme toggle functionality
+        themeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.documentElement.setAttribute('data-bs-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.documentElement.setAttribute('data-bs-theme', 'light');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // Form validation
+        newDoctorName.addEventListener('input', function() {
+            validateDoctorForm();
+        });
+
+        function validateDoctorForm() {
+            const isValid = newDoctorName.value.trim() !== '';
+            addDoctorBtn.disabled = !isValid;
+            
+            if (!isValid) {
+                newDoctorName.classList.add('is-invalid');
+            } else {
+                newDoctorName.classList.remove('is-invalid');
+                newDoctorName.classList.add('is-valid');
+            }
+            
+            return isValid;
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toastId = 'toast-' + Date.now();
+            const toastEl = document.createElement('div');
+            toastEl.className = 'toast';
+            toastEl.setAttribute('role', 'alert');
+            toastEl.setAttribute('aria-live', 'assertive');
+            toastEl.setAttribute('aria-atomic', 'true');
+            toastEl.id = toastId;
+            
+            const iconClass = type === 'success' ? 'bi-check-circle-fill text-success' : 'bi-exclamation-triangle-fill text-danger';
+            
+            toastEl.innerHTML = `
+                <div class="toast-header">
+                    <i class="bi ${iconClass} me-2"></i>
+                    <strong class="me-auto">${type === 'success' ? 'Success' : 'Error'}</strong>
+                    <small>Just now</small>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <div class="toast-body">
+                    ${message}
+                </div>
+            `;
+            
+            toastContainer.appendChild(toastEl);
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+            
+            // Remove toast from DOM after it's hidden
+            toastEl.addEventListener('hidden.bs.toast', function() {
+                toastEl.remove();
+            });
+        }
+
+        // Fetch doctors data and populate the table
+        function loadDoctors() {
+            fetch('/get_doctors')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    doctorsBody.innerHTML = ''; // Clear existing rows
+                    
+                    if (Object.keys(data).length === 0) {
+                        doctorsBody.innerHTML = `
+                            <tr>
+                                <td colspan="4" class="text-center py-4">
+                                    <i class="bi bi-info-circle text-secondary fs-4"></i>
+                                    <p class="mt-2">No doctors found. Add your first doctor to get started.</p>
+                                </td>
+                            </tr>
+                        `;
+                        return;
+                    }
+                    
+                    let index = 1;
+                    Object.entries(data).forEach(([doctor, status]) => {
+                        const row = document.createElement('tr');
+                        row.className = 'doctor-row';
+                        row.setAttribute('data-doctor', doctor);
+                        
+                        const badgeClass = status === 'Available' ? 'bg-success' : 'bg-danger';
+                        
+                        row.innerHTML = `
+                            <td>${index}</td>
+                            <td>${doctor}</td>
+                            <td>
+                                <span class="badge ${badgeClass} status-badge">${status}</span>
+                            </td>
+                            <td class="text-center">
+                                <div class="form-check form-switch d-inline-block">
+                                    <input class="form-check-input status-toggle" type="checkbox" role="switch"
+                                           id="status-${index}" data-doctor="${doctor}" ${status === 'Available' ? 'checked' : ''}
+                                           aria-label="Toggle availability for ${doctor}">
+                                    <label class="form-check-label visually-hidden" for="status-${index}">
+                                        Toggle availability
+                                    </label>
+                                </div>
+                            </td>
+                        `;
+                        doctorsBody.appendChild(row);
+                        index++;
+                    });
+                    
+                    // Add event listeners to toggle switches
+                    document.querySelectorAll('.status-toggle').forEach(toggle => {
+                        toggle.addEventListener('change', function() {
+                            const doctor = this.getAttribute('data-doctor');
+                            const newStatus = this.checked ? 'Available' : 'Not Available';
+                            updateDoctorStatus(doctor, newStatus, this);
+                        });
+                    });
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    doctorsBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-danger">
+                                <i class="bi bi-exclamation-triangle fs-4"></i>
+                                <p class="mt-2">Failed to load doctors. Please try refreshing the page.</p>
+                            </td>
+                        </tr>
+                    `;
+                    showToast('Failed to load doctors. Please try again.', 'error');
+                });
+        }
+
+        // Update doctor status
+        function updateDoctorStatus(doctor, newStatus, toggleElement) {
+            const row = document.querySelector(`tr[data-doctor="${doctor}"]`);
+            const statusBadge = row.querySelector('.status-badge');
+            const oldStatus = statusBadge.textContent;
+            
+            // Optimistic UI update
+            statusBadge.textContent = newStatus;
+            statusBadge.className = `badge status-badge ${newStatus === 'Available' ? 'bg-success' : 'bg-danger'}`;
+            
+            // Highlight the row to indicate change
+            row.classList.add('highlight');
+            setTimeout(() => row.classList.remove('highlight'), 1000);
+            
+            // Send update to server
+            fetch('/update_doctor', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ doctor: doctor, status: newStatus })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    showToast(`${doctor}'s status updated to ${newStatus}`);
+                } else {
+                    throw new Error('Failed to update doctor status');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Revert UI changes on error
+                statusBadge.textContent = oldStatus;
+                statusBadge.className = `badge status-badge ${oldStatus === 'Available' ? 'bg-success' : 'bg-danger'}`;
+                toggleElement.checked = oldStatus === 'Available';
+                showToast(`Failed to update ${doctor}'s status. Please try again.`, 'error');
+            });
+        }
+
+        // Add new doctor
+        addDoctorBtn.addEventListener('click', function() {
+            if (!validateDoctorForm()) return;
+            
+            const doctorName = newDoctorName.value.trim();
+            const status = initialStatus.value;
+            
+            fetch('/update_doctor', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ doctor: doctorName, status: status })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Reset form and close modal
+                    newDoctorName.value = '';
+                    newDoctorName.classList.remove('is-valid');
+                    addDoctorBtn.disabled = true;
+                    addDoctorModal.hide();
+                    
+                    // Show success message and reload doctors
+                    showToast(`Doctor ${doctorName} added successfully`);
+                    loadDoctors();
+                } else {
+                    throw new Error('Failed to add doctor');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast(`Failed to add doctor ${doctorName}. Please try again.`, 'error');
+            });
+        });
+
+        // Handle form submission (prevent default and trigger button click)
+        addDoctorForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!addDoctorBtn.disabled) {
+                addDoctorBtn.click();
+            }
+        });
+
+        // Initialize tooltips and load doctors when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDoctors();
+            
+            // Focus on doctor name input when modal is shown
+            document.getElementById('addDoctorModal').addEventListener('shown.bs.modal', function() {
+                newDoctorName.focus();
+            });
+        });
+
+        // Keyboard accessibility for the modal
+        document.addEventListener('keydown', function(e) {
+            const modal = document.getElementById('addDoctorModal');
+            if (modal.classList.contains('show') && e.key === 'Enter' && !e.target.matches('textarea')) {
+                e.preventDefault();
+                if (!addDoctorBtn.disabled) {
+                    addDoctorBtn.click();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

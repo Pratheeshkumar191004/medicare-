@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book an Appointment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --primary-hover: #0b5ed7;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --body-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #212529;
+            --border-color: #dee2e6;
+            --shadow-color: rgba(0,0,0,0.1);
+            --input-focus-border-color: #86b7fe;
+            --input-focus-box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+            --input-transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out;
+        }
+
+        [data-bs-theme="dark"] {
+            --primary-color: #0d6efd;
+            --primary-hover: #0a58ca;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --body-bg: #212529;
+            --card-bg: #2c3034;
+            --text-color: #f8f9fa;
+            --border-color: #495057;
+            --shadow-color: rgba(0,0,0,0.25);
+            --input-focus-border-color: #86b7fe;
+            --input-focus-box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.5);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--body-bg);
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .booking-container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 8px 30px var(--shadow-color);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .booking-header {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .booking-title {
+            color: var(--text-color);
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 700;
+            transition: color 0.3s ease;
+        }
+
+        .booking-subtitle {
+            color: var(--secondary-color);
+            text-align: center;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+            margin-bottom: 20px;
+        }
+
+        .back-link:hover {
+            color: var(--primary-hover);
+            text-decoration: underline;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: none;
+            border: none;
+            color: var(--secondary-color);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        .form-section {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-section:hover {
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-color);
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-floating {
+            margin-bottom: 20px;
+        }
+
+        .form-floating > .form-control,
+        .form-floating > .form-select {
+            height: 58px;
+            padding: 1rem 0.75rem;
+        }
+
+        .form-floating > label {
+            padding: 1rem 0.75rem;
+        }
+
+        .form-control, .form-select {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border-color: var(--border-color);
+            transition: var(--input-transition);
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border-color: var(--input-focus-border-color);
+            box-shadow: var(--input-focus-box-shadow);
+        }
+
+        .form-control::placeholder {
+            color: var(--secondary-color);
+            opacity: 0.7;
+        }
+
+        .form-control.is-invalid, .form-select.is-invalid {
+            border-color: var(--danger-color);
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right calc(0.375em + 0.1875rem) center;
+            background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+        }
+
+        .form-select.is-invalid {
+            background-position: right 1.75rem center, center right 2.75rem;
+            background-size: 16px 12px, calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+        }
+
+        .invalid-feedback {
+            display: none;
+            color: var(--danger-color);
+            font-size: 0.875rem;
+            margin-top: -15px;
+            margin-bottom: 15px;
+        }
+
+        .form-control.is-invalid ~ .invalid-feedback,
+        .form-select.is-invalid ~ .invalid-feedback {
+            display: block;
+        }
+
+        .input-group-text {
+            background-color: var(--card-bg);
+            color: var(--secondary-color);
+            border-color: var(--border-color);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            opacity: 0.65;
+        }
+
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+            margin-right: 0.5rem;
+        }
+
+        .alert {
+            margin-top: 20px;
+            border-radius: 10px;
+            padding: 16px;
+            display: none;
+            animation: slideDown 0.3s ease-in-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+
+        .info-tooltip {
+            cursor: help;
+            color: var(--info-color);
+            margin-left: 5px;
+        }
+
+        .doctor-card {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .doctor-card:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(13, 110, 253, 0.05);
+        }
+
+        .doctor-card.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(13, 110, 253, 0.1);
+        }
+
+        .doctor-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .doctor-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .doctor-info {
+            flex: 1;
+        }
+
+        .doctor-name {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .doctor-specialty {
+            font-size: 0.85rem;
+            color: var(--secondary-color);
+        }
+
+        .doctor-selection-container {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .doctor-selection-placeholder {
+            text-align: center;
+            padding: 20px;
+            color: var(--secondary-color);
+        }
+
+        @media (max-width: 768px) {
+            .booking-container {
+                padding: 20px;
+                border-radius: 12px;
+            }
+
+            .theme-toggle {
+                top: -10px;
+                right: -10px;
+            }
+
+            .form-section {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            body {
+                padding: 10px;
+            }
+
+            .booking-container {
+                padding: 15px;
+                border-radius: 10px;
+            }
+
+            .booking-title {
+                font-size: 1.5rem;
+            }
+
+            .form-section {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="booking-container">
+        <div class="booking-header">
+            <a href="/" class="back-link">
+                <i class="bi bi-arrow-left"></i> Back to Home
+            </a>
+            <h1 class="booking-title">Book an Appointment</h1>
+            <p class="booking-subtitle">Fill out the form below to schedule your appointment with one of our specialists</p>
+            <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode">
+                <i class="bi bi-moon-fill"></i>
+            </button>
+        </div>
+        
+        <form id="appointmentForm" class="needs-validation" novalidate>
+            <!-- Personal Information Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="bi bi-person-circle"></i> Personal Information
+                </h3>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input type="text" class="form-control" id="name" name="name" placeholder="Your Name" required>
+                            <label for="name">Your Name</label>
+                            <div class="invalid-feedback">Please enter your name</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input type="email" class="form-control" id="email" name="email" placeholder="Email Address" required pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$">
+                            <label for="email">Email Address</label>
+                            <div class="invalid-feedback">Please enter a valid email address</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input type="tel" class="form-control" id="phone" name="phone" placeholder="Phone Number" required pattern="[0-9]{10,15}">
+                            <label for="phone">Phone Number</label>
+                            <div class="invalid-feedback">Please enter a valid phone number</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Doctor Selection Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="bi bi-person-badge"></i> Select a Doctor
+                </h3>
+                <div id="doctorSelectionContainer" class="doctor-selection-container">
+                    <div id="doctorLoadingPlaceholder" class="doctor-selection-placeholder">
+                        <div class="d-flex justify-content-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading doctors...</span>
+                            </div>
+                        </div>
+                        <p class="mt-3">Loading available doctors...</p>
+                    </div>
+                    <div id="doctorErrorPlaceholder" class="doctor-selection-placeholder" style="display: none;">
+                        <i class="bi bi-exclamation-circle text-danger fs-1"></i>
+                        <p class="mt-3">Unable to load doctors. Please try again later.</p>
+                        <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="retryDoctorsBtn">
+                            <i class="bi bi-arrow-clockwise"></i> Retry
+                        </button>
+                    </div>
+                    <div id="doctorCards" style="display: none;"></div>
+                </div>
+                <input type="hidden" id="doctor" name="doctor" required>
+                <div class="invalid-feedback" id="doctorFeedback">Please select a doctor</div>
+            </div>
+            
+            <!-- Appointment Details Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="bi bi-calendar-check"></i> Appointment Details
+                </h3>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input type="date" class="form-control" id="date" name="date" required min="">
+                            <label for="date">Appointment Date</label>
+                            <div class="invalid-feedback">Please select a valid date</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input type="time" class="form-control" id="time" name="time" required>
+                            <label for="time">Appointment Time</label>
+                            <div class="invalid-feedback">Please select a time</div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-floating">
+                            <textarea class="form-control" id="symptoms" name="symptoms" placeholder="Describe your symptoms" style="height: 120px"></textarea>
+                            <label for="symptoms">Symptoms or Reason for Visit <i class="bi bi-info-circle info-tooltip" data-bs-toggle="tooltip" data-bs-placement="top" title="Describe your symptoms or reason for the appointment to help the doctor prepare"></i></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                <button type="button" class="btn btn-outline-secondary me-md-2" id="resetBtn">Reset Form</button>
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <span id="submitSpinner" class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
+                    Book Appointment
+                </button>
+            </div>
+        </form>
+        
+        <div id="alertBox" class="alert" role="alert"></div>
+    </div>
+    
+    <div class="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // DOM Elements
+        const appointmentForm = document.getElementById('appointmentForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const phoneInput = document.getElementById('phone');
+        const doctorInput = document.getElementById('doctor');
+        const dateInput = document.getElementById('date');
+        const timeInput = document.getElementById('time');
+        const symptomsInput = document.getElementById('symptoms');
+        const submitBtn = document.getElementById('submitBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const submitSpinner = document.getElementById('submitSpinner');
+        const alertBox = document.getElementById('alertBox');
+        const themeToggle = document.getElementById('themeToggle');
+        const doctorSelectionContainer = document.getElementById('doctorSelectionContainer');
+        const doctorLoadingPlaceholder = document.getElementById('doctorLoadingPlaceholder');
+        const doctorErrorPlaceholder = document.getElementById('doctorErrorPlaceholder');
+        const doctorCards = document.getElementById('doctorCards');
+        const retryDoctorsBtn = document.getElementById('retryDoctorsBtn');
+        const doctorFeedback = document.getElementById('doctorFeedback');
+        const toastContainer = document.querySelector('.toast-container');
+
+        // Initialize tooltips
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // Set minimum date to today
+        const today = new Date();
+        const formattedDate = today.toISOString().split('T')[0];
+        dateInput.min = formattedDate;
+
+        // Theme toggle functionality
+        let isDarkMode = localStorage.getItem('darkMode') === 'true';
+        
+        function updateTheme() {
+            if (isDarkMode) {
+                document.documentElement.setAttribute('data-bs-theme', 'dark');
+                themeToggle.innerHTML = '<i class="bi bi-sun-fill"></i>';
+            } else {
+                document.documentElement.setAttribute('data-bs-theme', 'light');
+                themeToggle.innerHTML = '<i class="bi bi-moon-fill"></i>';
+            }
+        }
+        
+        // Initialize theme
+        updateTheme();
+        
+        themeToggle.addEventListener('click', () => {
+            isDarkMode = !isDarkMode;
+            localStorage.setItem('darkMode', isDarkMode);
+            updateTheme();
+            showToast(`${isDarkMode ? 'Dark' : 'Light'} mode enabled`, 'info');
+        });
+
+        // Fetch available doctors
+        function fetchDoctors() {
+            doctorLoadingPlaceholder.style.display = 'block';
+            doctorErrorPlaceholder.style.display = 'none';
+            doctorCards.style.display = 'none';
+            
+            fetch('/get_doctors')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    renderDoctors(data);
+                    doctorLoadingPlaceholder.style.display = 'none';
+                    doctorCards.style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    doctorLoadingPlaceholder.style.display = 'none';
+                    doctorErrorPlaceholder.style.display = 'block';
+                });
+        }
+
+        // Render doctors as cards
+        function renderDoctors(data) {
+            doctorCards.innerHTML = '';
+            
+            if (Object.keys(data).length === 0) {
+                const noDoctor = document.createElement('div');
+                noDoctor.className = 'doctor-selection-placeholder';
+                noDoctor.innerHTML = `
+                    <i class="bi bi-calendar-x text-warning fs-1"></i>
+                    <p class="mt-3">No doctors are currently available. Please try again later.</p>
+                `;
+                doctorCards.appendChild(noDoctor);
+                return;
+            }
+            
+            // Create a card for each available doctor
+            Object.entries(data).forEach(([doctor, status]) => {
+                if (status === "Available") {
+                    // Get initials for avatar
+                    const initials = doctor.split(' ').map(n => n[0]).join('').toUpperCase();
+                    
+                    // Create a random specialty for demo purposes
+                    const specialties = ['Family Medicine', 'Cardiology', 'Pediatrics', 'Dermatology', 'Neurology'];
+                    const specialty = specialties[Math.floor(Math.random() * specialties.length)];
+                    
+                    const doctorCard = document.createElement('div');
+                    doctorCard.className = 'doctor-card';
+                    doctorCard.setAttribute('data-doctor', doctor);
+                    doctorCard.innerHTML = `
+                        <div class="doctor-card-header">
+                            <div class="doctor-avatar">${initials}</div>
+                            <div class="doctor-info">
+                                <div class="doctor-name">Dr. ${doctor}</div>
+                                <div class="doctor-specialty">${specialty}</div>
+                            </div>
+                            <div class="doctor-status">
+                                <span class="badge bg-success">Available</span>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Add click event to select doctor
+                    doctorCard.addEventListener('click', () => {
+                        // Remove selected class from all cards
+                        document.querySelectorAll('.doctor-card').forEach(card => {
+                            card.classList.remove('selected');
+                        });
+                        
+                        // Add selected class to clicked card
+                        doctorCard.classList.add('selected');
+                        
+                        // Set the hidden input value
+                        doctorInput.value = doctor;
+                        
+                        // Remove invalid feedback if previously shown
+                        doctorFeedback.style.display = 'none';
+                    });
+                    
+                    doctorCards.appendChild(doctorCard);
+                }
+            });
+        }
+
+        // Retry loading doctors
+        retryDoctorsBtn.addEventListener('click', fetchDoctors);
+
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+            
+            // Check each required field
+            if (!nameInput.value.trim()) {
+                nameInput.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                nameInput.classList.remove('is-invalid');
+            }
+            
+            if (!emailInput.value.trim() || !emailInput.checkValidity()) {
+                emailInput.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                emailInput.classList.remove('is-invalid');
+            }
+            
+            if (!phoneInput.value.trim() || !phoneInput.checkValidity()) {
+                phoneInput.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                phoneInput.classList.remove('is-invalid');
+            }
+            
+            if (!doctorInput.value) {
+                doctorFeedback.style.display = 'block';
+                isValid = false;
+            } else {
+                doctorFeedback.style.display = 'none';
+            }
+            
+            if (!dateInput.value || new Date(dateInput.value) < new Date(formattedDate)) {
+                dateInput.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                dateInput.classList.remove('is-invalid');
+            }
+            
+            if (!timeInput.value) {
+                timeInput.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                timeInput.classList.remove('is-invalid');
+            }
+            
+            return isValid;
+        }
+
+        // Handle form submission
+        appointmentForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            // Validate form
+            if (!validateForm()) {
+                showToast('Please fill in all required fields correctly', 'danger');
+                return;
+            }
+            
+            // Disable submit button and show spinner
+            submitBtn.disabled = true;
+            submitSpinner.style.display = 'inline-block';
+            
+            const formData = {
+                name: nameInput.value,
+                email: emailInput.value,
+                phone: phoneInput.value,
+                doctor: doctorInput.value,
+                date: dateInput.value,
+                time: timeInput.value,
+                symptoms: symptomsInput.value
+            };
+            
+            // Simulate network delay for demo purposes
+            setTimeout(() => {
+                fetch('/book_appointment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(result => {
+                    if (result.success) {
+                        showSuccessMessage(result.message);
+                        appointmentForm.reset();
+                        
+                        // Reset doctor selection
+                        document.querySelectorAll('.doctor-card').forEach(card => {
+                            card.classList.remove('selected');
+                        });
+                        doctorInput.value = '';
+                    } else {
+                        showErrorMessage(result.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showErrorMessage('An error occurred while booking your appointment. Please try again.');
+                })
+                .finally(() => {
+                    // Re-enable submit button and hide spinner
+                    submitBtn.disabled = false;
+                    submitSpinner.style.display = 'none';
+                });
+            }, 1500); // Simulated delay for demo
+        });
+
+        // Reset form button
+        resetBtn.addEventListener('click', () => {
+            appointmentForm.reset();
+            
+            // Remove validation classes
+            const formElements = appointmentForm.querySelectorAll('.form-control, .form-select');
+            formElements.forEach(element => {
+                element.classList.remove('is-invalid');
+            });
+            
+            // Reset doctor selection
+            document.querySelectorAll('.doctor-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            doctorInput.value = '';
+            doctorFeedback.style.display = 'none';
+            
+            // Hide alert box
+            alertBox.style.display = 'none';
+            
+            showToast('Form has been reset', 'info');
+        });
+
+        // Show success message
+        function showSuccessMessage(message) {
+            alertBox.className = 'alert alert-success alert-dismissible fade show';
+            alertBox.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            alertBox.style.display = 'block';
+            
+            // Scroll to alert
+            alertBox.scrollIntoView({ behavior: 'smooth' });
+            
+            // Also show a toast notification
+            showToast(message, 'success');
+        }
+
+        // Show error message
+        function showErrorMessage(message) {
+            alertBox.className = 'alert alert-danger alert-dismissible fade show';
+            alertBox.innerHTML = `
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            alertBox.style.display = 'block';
+            
+            // Scroll to alert
+            alertBox.scrollIntoView({ behavior: 'smooth' });
+            
+            // Also show a toast notification
+            showToast(message, 'danger');
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'primary') {
+            const toastId = 'toast-' + Date.now();
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center text-bg-${type} border-0`;
+            toast.setAttribute('role', 'alert');
+            toast.setAttribute('aria-live', 'assertive');
+            toast.setAttribute('aria-atomic', 'true');
+            toast.setAttribute('id', toastId);
+            
+            let icon = '';
+            switch(type) {
+                case 'success':
+                    icon = '<i class="bi bi-check-circle-fill me-2"></i>';
+                    break;
+                case 'danger':
+                    icon = '<i class="bi bi-exclamation-triangle-fill me-2"></i>';
+                    break;
+                case 'warning':
+                    icon = '<i class="bi bi-exclamation-circle-fill me-2"></i>';
+                    break;
+                case 'info':
+                    icon = '<i class="bi bi-info-circle-fill me-2"></i>';
+                    break;
+                default:
+                    icon = '';
+            }
+            
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">
+                        ${icon}${escapeHtml(message)}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            const bsToast = new bootstrap.Toast(toast, {
+                autohide: true,
+                delay: 5000
+            });
+            
+            bsToast.show();
+            
+            // Remove toast from DOM after it's hidden
+            toast.addEventListener('hidden.bs.toast', () => {
+                toastContainer.removeChild(toast);
+            });
+        }
+
+        // Real-time validation for inputs
+        nameInput.addEventListener('input', () => {
+            if (nameInput.value.trim()) {
+                nameInput.classList.remove('is-invalid');
+            }
+        });
+        
+        emailInput.addEventListener('input', () => {
+            if (emailInput.checkValidity() && emailInput.value.trim()) {
+                emailInput.classList.remove('is-invalid');
+            }
+        });
+        
+        phoneInput.addEventListener('input', () => {
+            if (phoneInput.checkValidity() && phoneInput.value.trim()) {
+                phoneInput.classList.remove('is-invalid');
+            }
+        });
+        
+        dateInput.addEventListener('change', () => {
+            if (dateInput.value && new Date(dateInput.value) >= new Date(formattedDate)) {
+                dateInput.classList.remove('is-invalid');
+            }
+        });
+        
+        timeInput.addEventListener('change', () => {
+            if (timeInput.value) {
+                timeInput.classList.remove('is-invalid');
+            }
+        });
+
+        // Helper function to escape HTML
+        function escapeHtml(unsafe) {
+            return unsafe
+                .toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Fetch doctors
+            fetchDoctors();
+            
+            // Initialize form validation
+            appointmentForm.classList.add('was-validated');
+        });
+    </script>
+</body>
+</html>
